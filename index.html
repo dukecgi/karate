@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Macau Seigokan Karate-Do Association interactive techniques guide with Japanese Kanji, English translations, SVG diagrams, audio pronunciation, flash cards, and list views." />
+  <title>澳門空手道正剛會 — MACAU SEIGOKAN KARATE-DO ASSOCIATION</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dojo: {
+              bg: '#ffffff',
+              surface: '#f8fafc',
+              card: '#ffffff',
+              soft: '#f3f4f6',
+              border: '#e5e7eb',
+              borderDark: '#d1d5db',
+              ink: '#111827',
+              inkMuted: '#4b5563',
+              green: '#15803d',
+              greenBright: '#16a34a',
+              greenDark: '#14532d',
+              greenTint: '#f0fdf4',
+              gold: '#b45309',
+              goldBright: '#ca8a04'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+            tc: ['"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #16a34a;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Active audio pulse */
+    @keyframes sound-pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+        transform: scale(1.06);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+        transform: scale(1);
+      }
+    }
+
+    .playing-pulse {
+      animation: sound-pulse 1.1s infinite;
+      background-color: #14532d !important;
+      color: #ffffff !important;
+    }
+
+    /* Logo frame */
+    .logo-badge {
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(180, 83, 9, 0.16), inset 0 0 6px rgba(202, 138, 4, 0.12);
+    }
+
+    /* List Style vertical showcase SVG container (>= 4x previous thumbnail area) */
+    .list-svg-stage {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 240px;
+      max-height: 290px;
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .list-svg-stage svg,
+    .flash-svg-stage svg {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: 260px !important;
+      display: block;
+    }
+
+    .flash-svg-stage {
+      width: 100%;
+      min-height: 230px;
+      max-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #f0fdf4;
+      border: 1px solid rgba(21, 128, 61, 0.2);
+      border-radius: 16px;
+    }
+
+    /* 3D Flash Card Flip */
+    .flash-scene {
+      perspective: 1200px;
+    }
+    .flash-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 410px;
+    }
+    .flash-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flash-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flash-back {
+      transform: rotateY(180deg);
+    }
+
+    .tech-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tech-card:hover {
+      border-color: rgba(22, 163, 74, 0.65);
+      box-shadow: 0 12px 26px rgba(21, 128, 61, 0.1);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-dojo-bg text-dojo-ink font-sans antialiased min-h-screen flex flex-col selection:bg-dojo-greenBright selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-dojo-ink border border-dojo-green text-sm font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 max-w-[90vw]">
+    <svg class="w-4 h-4 text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-dojo-border pt-6 pb-5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-5">
+      <!-- Emblem & Association Title -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
+        <div class="logo-badge w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1.5 border-2 border-dojo-goldBright/80 flex items-center justify-center shrink-0 overflow-hidden bg-white relative">
+          <img
+            id="seigokan-logo-img"
+            src="Golden_Seigokan_Logo.jpg"
+            alt="Macau Seigokan Karate-Do Association Logo"
+            class="w-full h-full object-contain rounded-full absolute inset-0 p-1 bg-white opacity-0 transition-opacity duration-300"
+            onload="this.classList.remove('opacity-0'); document.getElementById('seigokan-logo-svg').classList.add('hidden');"
+            onerror="this.remove();"
+          />
+          <svg id="seigokan-logo-svg" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seigokan Emblem 正剛館">
+            <g fill="none" stroke="#b47b08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M58 98 C24 94 12 66 18 38 C22 22 36 12 58 10" stroke-width="1.6"/>
+              <path d="M58 10 C48 16 40 20 32 18 C38 12 48 10 58 10Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M40 16 C32 23 26 28 20 28 C24 20 32 15 40 16Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M27 28 C22 36 19 42 13 44 C15 35 20 29 27 28Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M20 43 C18 52 17 59 12 62 C11 52 14 45 20 43Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M19 60 C21 69 22 76 18 80 C14 71 15 64 19 60Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M25 76 C30 84 34 89 31 94 C24 88 22 81 25 76Z" fill="#ca8a04" fill-opacity="0.18"/>
+
+              <path d="M62 98 C96 94 108 66 102 38 C98 22 84 12 62 10" stroke-width="1.6"/>
+              <path d="M62 10 C72 16 80 20 88 18 C82 12 72 10 62 10Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M80 16 C88 23 94 28 100 28 C96 20 88 15 80 16Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M93 28 C98 36 101 42 107 44 C105 35 100 29 93 28Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M100 43 C102 52 103 59 108 62 C109 52 106 45 100 43Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M101 60 C99 69 98 76 102 80 C106 71 105 64 101 60Z" fill="#ca8a04" fill-opacity="0.18"/>
+              <path d="M95 76 C90 84 86 89 89 94 C96 88 98 81 95 76Z" fill="#ca8a04" fill-opacity="0.18"/>
+
+              <g stroke="#b47b08" stroke-width="2.1" fill="#ffffff">
+                <path d="M46 86 L46 73 L74 73 L74 86"/>
+                <path d="M42 74 C36 68 35 55 38 45 C40 39 45 34 52 33 L68 33 C76 34 83 41 83 51 C83 62 79 71 73 74 Z"/>
+                <path d="M40 44 C41 37 46 33 52 33 C55 33 57 35 57 39 L53 49 C50 51 43 50 40 44 Z"/>
+                <path d="M51 34 C54 31 59 31 62 34 L63 45 C60 48 54 48 52 44 Z"/>
+                <path d="M61 35 C65 32 70 33 72 37 L71 48 C68 50 63 50 61 46 Z"/>
+                <path d="M71 39 C75 37 80 39 81 44 L78 55 C75 56 71 55 69 51 Z"/>
+                <path d="M62 56 C62 49 69 44 76 46 C80 48 80 54 76 59 L64 67 C58 68 54 64 56 59 Z"/>
+              </g>
+
+              <path d="M26 86 Q60 98 94 86 L91 103 Q60 115 29 103 Z" fill="#ffffff" stroke="#b47b08" stroke-width="2.2"/>
+            </g>
+            <text x="60" y="102" text-anchor="middle" font-family="'Noto Serif TC', 'Noto Sans JP', serif" font-size="14" font-weight="900" fill="#b45309" letter-spacing="2">正剛館</text>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="font-tc text-2xl sm:text-3xl lg:text-4xl font-bold tracking-wider text-dojo-ink">
+            澳門空手道正剛會
+          </h1>
+          <p class="text-xs sm:text-sm md:text-base font-extrabold tracking-[0.18em] text-dojo-green mt-1 uppercase">
+            MACAU SEIGOKAN KARATE-DO ASSOCIATION
+          </p>
+          <p class="text-xs text-dojo-inkMuted mt-1 flex items-center justify-center sm:justify-start gap-2 font-medium">
+            <span class="inline-block w-2 h-2 rounded-full bg-dojo-goldBright"></span>
+            Karate-Do Techniques Guide &bull; SVG Diagrams &amp; Audio Pronunciation
+          </p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="flex items-center gap-3 bg-dojo-surface border border-dojo-border rounded-2xl px-4 py-3 shadow-sm">
+        <div class="text-center px-2 sm:px-3 border-r border-dojo-border">
+          <div id="stat-total" class="text-lg sm:text-xl font-extrabold text-dojo-ink">56</div>
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-dojo-inkMuted font-semibold">Total</div>
+        </div>
+        <div class="text-center px-2 sm:px-3 border-r border-dojo-border">
+          <div id="stat-showing" class="text-lg sm:text-xl font-extrabold text-dojo-green">56</div>
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-dojo-inkMuted font-semibold">Showing</div>
+        </div>
+        <div class="text-center px-2 sm:px-3">
+          <div class="text-lg sm:text-xl font-extrabold text-dojo-gold">4</div>
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-dojo-inkMuted font-semibold">Categories</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Controls Bar -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-dojo-border shadow-sm px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-3">
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-2xl">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-dojo-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search by Romaji, 日本語漢字, or English..."
+            class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-dojo-surface border border-dojo-borderDark text-sm sm:text-base text-dojo-ink placeholder-gray-500 focus:outline-none focus:border-dojo-greenBright focus:ring-2 focus:ring-dojo-greenBright/20 transition-all"
+            autocomplete="off"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            title="Clear search"
+            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-dojo-ink transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- View Mode Switcher + Voice Speed -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+          <!-- 3 View Modes -->
+          <div class="flex items-center bg-dojo-soft border border-dojo-border rounded-xl p-1" role="group" aria-label="View Modes">
+            <button type="button" data-view="list" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-dojo-green text-white shadow-sm">
+              List Style
+            </button>
+            <button type="button" data-view="flashcards" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-dojo-inkMuted hover:text-dojo-ink">
+              Flash Cards
+            </button>
+            <button type="button" data-view="list-only" class="view-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-dojo-inkMuted hover:text-dojo-ink">
+              List Only
+            </button>
+          </div>
+
+          <!-- Voice Speed Toggle -->
+          <div class="flex items-center gap-1 bg-dojo-soft border border-dojo-border rounded-xl p-1">
+            <span class="text-xs font-semibold text-dojo-inkMuted pl-2 pr-1">Voice:</span>
+            <button type="button" data-rate="1.0" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-dojo-green text-white shadow-sm">
+              1.0x
+            </button>
+            <button type="button" data-rate="0.75" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-dojo-inkMuted hover:text-dojo-ink">
+              0.75x Slow
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Technique Categories">
+        <button data-category="all" class="category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-dojo-green text-white border-dojo-green shadow-sm">
+          All Categories
+        </button>
+        <button data-category="stances" class="category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-dojo-surface text-dojo-ink border-dojo-border hover:border-dojo-green hover:text-dojo-greenDark">
+          Stances <span class="font-jp font-normal opacity-80 ml-1">(立ち方)</span>
+        </button>
+        <button data-category="hand" class="category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-dojo-surface text-dojo-ink border-dojo-border hover:border-dojo-green hover:text-dojo-greenDark">
+          Hand Techniques <span class="font-jp font-normal opacity-80 ml-1">(手技)</span>
+        </button>
+        <button data-category="foot" class="category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-dojo-surface text-dojo-ink border-dojo-border hover:border-dojo-green hover:text-dojo-greenDark">
+          Foot Techniques <span class="font-jp font-normal opacity-80 ml-1">(蹴技 / 足技)</span>
+        </button>
+        <button data-category="blocking" class="category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-dojo-surface text-dojo-ink border-dojo-border hover:border-dojo-green hover:text-dojo-greenDark">
+          Blocking Techniques <span class="font-jp font-normal opacity-80 ml-1">(受け技)</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="content-area"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 rounded-full bg-dojo-soft border border-dojo-border flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-dojo-ink">No techniques found</h3>
+      <p class="text-sm text-dojo-inkMuted mt-1 max-w-sm">Try another Romaji name, Japanese Kanji, or English term.</p>
+      <button id="reset-filters-btn" class="mt-5 px-5 py-2.5 rounded-xl bg-dojo-green hover:bg-dojo-greenDark text-white text-sm font-semibold transition-colors shadow-sm">
+        Reset Search &amp; Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dojo-surface border-t border-dojo-border py-6 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="text-sm font-bold text-dojo-ink">澳門空手道正剛會 &mdash; MACAU SEIGOKAN KARATE-DO ASSOCIATION</p>
+        <p class="text-xs text-dojo-inkMuted mt-0.5">Traditional Karate-Do Techniques Guide &bull; Responsive Web &amp; Android WebView Ready</p>
+      </div>
+      <div class="text-xs text-dojo-green font-semibold">
+        Press Play to hear Japanese pronunciation (ja-JP)
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: 'stances',
+        title: 'Stances',
+        jpTitle: '立ち方',
+        items: [
+          { romaji: 'Zenkutsu Dachi', kanji: '前屈立ち', english: 'Forward / Front Stance' },
+          { romaji: 'Kokutsu Dachi', kanji: '後屈立ち', english: 'Back Stance' },
+          { romaji: 'Sanchin Dachi', kanji: '三戦立ち', english: 'Three Battles / Hourglass Stance' },
+          { romaji: 'Shiko Dachi', kanji: '四股立ち', english: 'Square / Sumo Stance' },
+          { romaji: 'Kiba Dachi', kanji: '騎馬立ち', english: 'Horse Riding Stance' },
+          { romaji: 'Neko Ashi Dachi', kanji: '猫足立ち', english: 'Cat Stance' },
+          { romaji: 'Heisoku Dachi', kanji: '閉足立ち', english: 'Closed Feet Stance' },
+          { romaji: 'Musubi Dachi', kanji: '結び立ち', english: 'Open-Toe Attention Stance' },
+          { romaji: 'Heiko Dachi', kanji: '平行立ち', english: 'Parallel Stance' },
+          { romaji: 'Hachiji Dachi', kanji: '八字立ち', english: 'Natural Figure-8 Stance' },
+          { romaji: 'Tsuru Ashi Dachi', kanji: '鶴足立ち', english: 'Crane Stance' },
+          { romaji: 'Kosa Dachi', kanji: '交差立ち', english: 'Cross-Legged Stance' },
+          { romaji: 'Han Zenkutsu Dachi', kanji: '半前屈立ち', english: 'Half Forward Stance' },
+          { romaji: 'Renoji Dachi', kanji: 'レの字立ち', english: 'L-Stance' }
+        ]
+      },
+      {
+        id: 'hand',
+        title: 'Hand Techniques',
+        jpTitle: '手技',
+        items: [
+          { romaji: 'Oi Zuki', kanji: '追い突き', english: 'Lunge Punch' },
+          { romaji: 'Gyaku Zuki', kanji: '逆突き', english: 'Reverse Punch' },
+          { romaji: 'Choku Zuki', kanji: '直突き', english: 'Straight Punch' },
+          { romaji: 'Kizami Zuki', kanji: '刻み突き', english: 'Jab Punch' },
+          { romaji: 'Morote Zuki', kanji: '諸手突き', english: 'Double-Handed Punch' },
+          { romaji: 'Awase Zuki', kanji: '合わせ突き', english: 'U-Punch' },
+          { romaji: 'Yama Zuki', kanji: '山突き', english: 'Mountain Punch' },
+          { romaji: 'Age Zuki', kanji: '上げ突き', english: 'Rising Punch' },
+          { romaji: 'Ura Zuki', kanji: '裏突き', english: 'Uppercut / Short Punch' },
+          { romaji: 'Mawashi Zuki', kanji: '回し突き', english: 'Hook / Roundhouse Punch' },
+          { romaji: 'Shuto Uchi', kanji: '手刀打ち', english: 'Knife Hand Strike' },
+          { romaji: 'Uraken Uchi', kanji: '裏拳打ち', english: 'Backfist Strike' },
+          { romaji: 'Tettsui Uchi', kanji: '鉄槌打ち', english: 'Hammer Fist Strike' },
+          { romaji: 'Nukite', kanji: '貫手', english: 'Spear Hand Strike' }
+        ]
+      },
+      {
+        id: 'foot',
+        title: 'Foot Techniques',
+        jpTitle: '蹴技 / 足技',
+        items: [
+          { romaji: 'Mae Geri', kanji: '前蹴り', english: 'Front Kick' },
+          { romaji: 'Yoko Geri', kanji: '横蹴り', english: 'Side Kick' },
+          { romaji: 'Yoko Geri Keage', kanji: '横蹴り蹴上げ', english: 'Side Snap Kick' },
+          { romaji: 'Yoko Geri Kekomi', kanji: '横蹴り蹴込み', english: 'Side Thrust Kick' },
+          { romaji: 'Mawashi Geri', kanji: '回し蹴り', english: 'Roundhouse Kick' },
+          { romaji: 'Ushiro Geri', kanji: '後ろ蹴り', english: 'Back Kick' },
+          { romaji: 'Ura Mawashi Geri', kanji: '裏回し蹴り', english: 'Hook Kick' },
+          { romaji: 'Mikazuki Geri', kanji: '三日月蹴り', english: 'Crescent Kick' },
+          { romaji: 'Kansetsu Geri', kanji: '関節蹴り', english: 'Joint Kick' },
+          { romaji: 'Kin Geri', kanji: '金蹴り', english: 'Groin Kick' },
+          { romaji: 'Hiza Geri', kanji: '膝蹴り', english: 'Knee Strike' },
+          { romaji: 'Ashi Barai', kanji: '足払い', english: 'Foot Sweep' },
+          { romaji: 'Tobi Mae Geri', kanji: '飛び前蹴り', english: 'Jumping Front Kick' },
+          { romaji: 'Fumikomi', kanji: '踏み込み', english: 'Stamping Kick' }
+        ]
+      },
+      {
+        id: 'blocking',
+        title: 'Blocking Techniques',
+        jpTitle: '受け技',
+        items: [
+          { romaji: 'Age Uke', kanji: '上げ受け', english: 'Rising / Upper Block' },
+          { romaji: 'Jodan Uke', kanji: '上段受け', english: 'High Section Block' },
+          { romaji: 'Soto Uke', kanji: '外受け', english: 'Outside Forearm Block' },
+          { romaji: 'Uchi Uke', kanji: '内受け', english: 'Inside Forearm Block' },
+          { romaji: 'Chudan Uke', kanji: '中段受け', english: 'Middle Section Block' },
+          { romaji: 'Gedan Barai', kanji: '下段払い', english: 'Downward / Lower Block' },
+          { romaji: 'Shuto Uke', kanji: '手刀受け', english: 'Knife Hand Block' },
+          { romaji: 'Mawashi Uke', kanji: '回し受け', english: 'Circular Block' },
+          { romaji: 'Kake Uke', kanji: '掛け受け', english: 'Hooking Block' },
+          { romaji: 'Juji Uke', kanji: '十字受け', english: 'Cross / X-Block' },
+          { romaji: 'Morote Uke', kanji: '諸手受け', english: 'Augmented Block' },
+          { romaji: 'Teisho Uke', kanji: '底掌受け', english: 'Palm Heel Block' },
+          { romaji: 'Hiki Uke', kanji: '引き受け', english: 'Pulling Block' },
+          { romaji: 'Harai Otoshi Uke', kanji: '払い落とし受け', english: 'Sweeping Drop Block' }
+        ]
+      }
+    ];
+
+    const ALL_TECHNIQUES = CATEGORIES.flatMap(cat =>
+      cat.items.map(item => ({
+        ...item,
+        categoryId: cat.id,
+        categoryTitle: cat.title,
+        categoryJp: cat.jpTitle
+      }))
+    );
+
+    // State
+    let activeCategory = 'all';
+    let activeView = 'list';
+    let searchQuery = '';
+    let speechRate = 1.0;
+    let activePlayButton = null;
+    let toastTimeout = null;
+    let flashIndex = 0;
+    let flashFlipped = false;
+    let flashDeck = [...ALL_TECHNIQUES];
+
+    // DOM
+    const contentArea = document.getElementById('content-area');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const statTotal = document.getElementById('stat-total');
+    const statShowing = document.getElementById('stat-showing');
+    const emptyState = document.getElementById('empty-state');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const categoryPills = document.querySelectorAll('.category-pill');
+    const viewButtons = document.querySelectorAll('.view-btn');
+    const speedButtons = document.querySelectorAll('.speed-btn');
+
+    statTotal.textContent = ALL_TECHNIQUES.length;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function speakTechnique(text, romaji, btnElement) {
+      if (!('speechSynthesis' in window)) {
+        showToast(`Audio unavailable. Term: ${romaji}`);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        if (activePlayButton) activePlayButton.classList.remove('playing-pulse');
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ja-JP';
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const jpVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+        if (jpVoice) utterance.voice = jpVoice;
+
+        activePlayButton = btnElement;
+        if (btnElement) btnElement.classList.add('playing-pulse');
+
+        utterance.onend = () => {
+          if (btnElement) btnElement.classList.remove('playing-pulse');
+          if (activePlayButton === btnElement) activePlayButton = null;
+        };
+        utterance.onerror = () => {
+          if (btnElement) btnElement.classList.remove('playing-pulse');
+          if (activePlayButton === btnElement) activePlayButton = null;
+          showToast(`Unable to play audio for "${romaji}"`);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        if (btnElement) btnElement.classList.remove('playing-pulse');
+        showToast('Speech playback error.');
+      }
+    }
+
+    function getFilteredTechniques() {
+      const q = searchQuery.trim().toLowerCase();
+      return ALL_TECHNIQUES.filter(item => {
+        const matchesCat = activeCategory === 'all' || item.categoryId === activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          item.romaji.toLowerCase().includes(q) ||
+          item.kanji.toLowerCase().includes(q) ||
+          item.english.toLowerCase().includes(q) ||
+          item.categoryTitle.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function getTechniqueSVG(categoryId, romaji) {
+      const k = '#111827';
+      const g = '#15803d';
+      const gd = '#14532d';
+      const gold = '#b45309';
+
+      const wrap = (inner) =>
+        `<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${romaji} diagram">${inner}</svg>`;
+
+      if (categoryId === 'stances') {
+        const footPrint = (cx, cy, angle = 0, side = 'L', color = k, ballOnly = false) => {
+          if (ballOnly) {
+            return `<g transform="translate(${cx} ${cy}) rotate(${angle})">
+              <ellipse cx="0" cy="-4" rx="8.5" ry="10.5" fill="${g}" opacity="0.96"/>
+              <ellipse cx="0" cy="13" rx="5.5" ry="6" fill="none" stroke="${g}" stroke-width="2" stroke-dasharray="3 2.5"/>
+              <text x="0" y="-1" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">${side}</text>
+            </g>`;
+          }
+          return `<g transform="translate(${cx} ${cy}) rotate(${angle})">
+            <ellipse cx="0" cy="-10" rx="8.2" ry="11.2" fill="${color}"/>
+            <ellipse cx="0" cy="12.5" rx="6" ry="8" fill="${color}"/>
+            <path d="M-5.8 -2 L5.8 -2 L5 7 L-5 7 Z" fill="${color}"/>
+            <text x="0" y="-6.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">${side}</text>
+          </g>`;
+        };
+
+        const floorGrid = `
+          <rect x="8" y="6" width="144" height="98" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="80" y1="22" x2="80" y2="98" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <line x1="16" y1="58" x2="144" y2="58" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M80 9 L86 19 L74 19 Z" fill="${g}"/>
+          <text x="93" y="18" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="${gd}">FRONT</text>
+        `;
+
+        switch (romaji) {
+          case 'Heisoku Dachi':
+            return wrap(`${floorGrid}${footPrint(70, 62, 0, 'L', k)}${footPrint(90, 62, 0, 'R', k)}`);
+          case 'Musubi Dachi':
+            return wrap(`${floorGrid}${footPrint(68, 60, -35, 'L', k)}${footPrint(92, 60, 35, 'R', k)}<circle cx="80" cy="72" r="3" fill="${gold}"/>`);
+          case 'Heiko Dachi':
+            return wrap(`${floorGrid}${footPrint(54, 62, 0, 'L', k)}${footPrint(106, 62, 0, 'R', k)}<line x1="65" y1="62" x2="95" y2="62" stroke="${g}" stroke-width="2" stroke-dasharray="3 3"/>`);
+          case 'Hachiji Dachi':
+            return wrap(`${floorGrid}${footPrint(52, 62, -22, 'L', k)}${footPrint(108, 62, 22, 'R', k)}`);
+          case 'Zenkutsu Dachi':
+            return wrap(`${floorGrid}<line x1="56" y1="42" x2="105" y2="80" stroke="${g}" stroke-width="2" stroke-dasharray="4 3"/>${footPrint(56, 42, 0, 'L', g)}${footPrint(105, 80, 42, 'R', k)}`);
+          case 'Han Zenkutsu Dachi':
+            return wrap(`${floorGrid}<line x1="60" y1="48" x2="100" y2="75" stroke="${g}" stroke-width="2" stroke-dasharray="4 3"/>${footPrint(60, 48, 0, 'L', g)}${footPrint(100, 75, 38, 'R', k)}`);
+          case 'Kokutsu Dachi':
+            return wrap(`${floorGrid}<line x1="80" y1="42" x2="80" y2="82" stroke="${g}" stroke-width="2" stroke-dasharray="4 3"/>${footPrint(80, 42, 0, 'L', k)}${footPrint(80, 81, 88, 'R', g)}`);
+          case 'Sanchin Dachi':
+            return wrap(`${floorGrid}<path d="M56 48 Q80 65 104 75" stroke="${g}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>${footPrint(56, 48, 22, 'L', g)}${footPrint(104, 75, 5, 'R', k)}`);
+          case 'Shiko Dachi':
+            return wrap(`${floorGrid}${footPrint(40, 62, -45, 'L', g)}${footPrint(120, 62, 45, 'R', g)}`);
+          case 'Kiba Dachi':
+            return wrap(`${floorGrid}${footPrint(40, 62, 0, 'L', g)}${footPrint(120, 62, 0, 'R', g)}<line x1="52" y1="62" x2="108" y2="62" stroke="${gold}" stroke-width="2" stroke-dasharray="4 3"/>`);
+          case 'Neko Ashi Dachi':
+            return wrap(`${floorGrid}${footPrint(80, 42, 0, 'L', g, true)}${footPrint(80, 79, 45, 'R', k)}`);
+          case 'Tsuru Ashi Dachi':
+            return wrap(`${floorGrid}${footPrint(86, 68, 0, 'R', k)}<g opacity="0.72">${footPrint(58, 49, 0, 'L', g, true)}</g>`);
+          case 'Kosa Dachi':
+            return wrap(`${floorGrid}${footPrint(70, 52, 12, 'L', k)}${footPrint(90, 74, 35, 'R', g, true)}`);
+          case 'Renoji Dachi':
+            return wrap(`${floorGrid}<path d="M70 44 L70 80 L96 80" stroke="${g}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>${footPrint(70, 44, 0, 'L', k)}${footPrint(94, 80, 86, 'R', g)}`);
+          default:
+            return wrap(`${floorGrid}${footPrint(56, 62, -15, 'L', k)}${footPrint(104, 62, 15, 'R', k)}`);
+        }
+      }
+
+      const dojoBg = `<rect x="8" y="6" width="144" height="98" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+      if (categoryId === 'hand') {
+        const body = `<circle cx="52" cy="24" r="9" fill="none" stroke="${k}" stroke-width="3.5"/><path d="M52 33 L52 76 M52 76 L36 96 M52 76 L70 96" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        return wrap(`${dojoBg}${body}
+          <line x1="52" y1="45" x2="112" y2="43" stroke="${k}" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="112" y="36" width="18" height="14" rx="3.5" fill="${g}"/>
+          <path d="M74 30 L126 30 M118 24 L127 30 L118 36" stroke="${gold}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+      }
+
+      if (categoryId === 'foot') {
+        const upper = `<circle cx="52" cy="22" r="8.5" fill="none" stroke="${k}" stroke-width="3.5"/><line x1="52" y1="31" x2="48" y2="62" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+        return wrap(`${dojoBg}${upper}
+          <line x1="48" y1="62" x2="42" y2="96" stroke="${k}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M48 62 L86 52 L124 48" stroke="${k}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="128" cy="48" r="6" fill="${g}"/>
+          <path d="M88 34 L130 34 M122 28 L131 34 L122 40" stroke="${gold}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+      }
+
+      const ukeBody = `<circle cx="62" cy="24" r="9" fill="none" stroke="${k}" stroke-width="3.5"/><path d="M62 33 L62 76 M62 76 L46 96 M62 76 L79 96" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return wrap(`${dojoBg}${ukeBody}
+        <path d="M62 46 L94 49 L106 25" stroke="${k}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M122 52 L122 24 M114 33 L122 23 L130 33" stroke="${g}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="106" cy="25" r="5" fill="${gold}"/>`);
+    }
+
+    function createAudioButtonHTML(item, extraClass = '') {
+      const safeKanji = item.kanji.replace(/'/g, "\\'");
+      const safeRomaji = item.romaji.replace(/'/g, "\\'");
+      return `
+        <button
+          type="button"
+          onclick="event.stopPropagation(); speakTechnique('${safeKanji}', '${safeRomaji}', this)"
+          aria-label="Play pronunciation for ${item.romaji}"
+          title="Play Japanese pronunciation"
+          class="play-btn w-11 h-11 rounded-full bg-dojo-green hover:bg-dojo-greenDark text-white flex items-center justify-center shrink-0 shadow-md shadow-dojo-green/20 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-dojo-greenBright ${extraClass}"
+        >
+          <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+      `;
+    }
+
+    function renderListView(items) {
+      const cardsHtml = items.map(item => `
+        <article class="tech-card bg-white border border-dojo-border rounded-2xl overflow-hidden flex flex-col shadow-sm">
+          <!-- Enlarged Vertical Showcase SVG Stage (>= 4x thumbnail area) -->
+          <div class="list-svg-stage">
+            ${getTechniqueSVG(item.categoryId, item.romaji)}
+          </div>
+
+          <!-- Metadata Footer -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3 flex-1">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-dojo-greenTint text-dojo-green border border-dojo-green/20 mb-2">
+                ${item.categoryTitle} &bull; ${item.categoryJp}
+              </span>
+              <h3 class="text-lg font-extrabold text-dojo-ink leading-snug">
+                ${item.romaji}
+              </h3>
+              <p class="font-jp text-2xl font-bold text-dojo-gold mt-1 tracking-wide">
+                ${item.kanji}
+              </p>
+              <p class="text-sm text-dojo-inkMuted mt-1">
+                ${item.english}
+              </p>
+            </div>
+            ${createAudioButtonHTML(item, 'mt-1')}
+          </div>
+        </article>
+      `).join('');
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function renderListOnlyView(items) {
+      const rowsHtml = items.map((item, idx) => `
+        <tr class="hover:bg-dojo-greenTint/60 transition-colors">
+          <td class="px-4 py-3 text-xs font-bold text-dojo-inkMuted">${idx + 1}</td>
+          <td class="px-4 py-3">
+            <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-dojo-greenTint text-dojo-green border border-dojo-green/20">
+              ${item.categoryTitle}
+            </span>
+          </td>
+          <td class="px-4 py-3 font-bold text-dojo-ink text-sm sm:text-base">${item.romaji}</td>
+          <td class="px-4 py-3 font-jp font-bold text-dojo-gold text-lg">${item.kanji}</td>
+          <td class="px-4 py-3 text-sm text-dojo-inkMuted">${item.english}</td>
+          <td class="px-4 py-3 text-right">${createAudioButtonHTML(item, 'w-9 h-9')}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="bg-white border border-dojo-border rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-dojo-surface border-b border-dojo-border text-xs uppercase tracking-wider text-dojo-inkMuted">
+                <tr>
+                  <th class="px-4 py-3 font-bold">#</th>
+                  <th class="px-4 py-3 font-bold">Category</th>
+                  <th class="px-4 py-3 font-bold">Romaji</th>
+                  <th class="px-4 py-3 font-bold">Kanji</th>
+                  <th class="px-4 py-3 font-bold">English</th>
+                  <th class="px-4 py-3 font-bold text-right">Audio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dojo-border">
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlashCardsView(items) {
+      if (flashDeck.length === 0) flashDeck = [...items];
+      const current = flashDeck[Math.min(flashIndex, flashDeck.length - 1)];
+
+      return `
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-5">
+          <div class="w-full flex items-center justify-between text-sm font-semibold text-dojo-inkMuted">
+            <span>Card <strong class="text-dojo-ink">${Math.min(flashIndex + 1, flashDeck.length)}</strong> of <strong class="text-dojo-ink">${flashDeck.length}</strong></span>
+            <button type="button" onclick="shuffleFlashDeck()" class="px-3.5 py-1.5 rounded-xl bg-dojo-surface border border-dojo-border hover:border-dojo-green text-dojo-ink text-xs font-bold transition-colors">
+              Shuffle Deck
+            </button>
+          </div>
+
+          <div class="flash-scene w-full">
+            <div id="flash-card" onclick="toggleFlashFlip()" class="flash-card w-full cursor-pointer ${flashFlipped ? 'is-flipped' : ''}">
+              <!-- Front -->
+              <div class="flash-face absolute inset-0 bg-white border-2 border-dojo-border rounded-3xl p-7 flex flex-col items-center justify-center text-center shadow-md">
+                <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-dojo-greenTint text-dojo-green border border-dojo-green/20 mb-4">
+                  ${current.categoryTitle} &bull; ${current.categoryJp}
+                </span>
+                <p class="font-jp text-4xl sm:text-5xl font-bold text-dojo-gold mb-3">${current.kanji}</p>
+                <h3 class="text-2xl font-extrabold text-dojo-ink mb-6">${current.romaji}</h3>
+                <div class="flex items-center gap-3">
+                  ${createAudioButtonHTML(current)}
+                  <span class="text-xs font-semibold text-dojo-inkMuted">Tap card to reveal meaning &amp; diagram</span>
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="flash-face flash-back absolute inset-0 bg-white border-2 border-dojo-green rounded-3xl p-6 flex flex-col items-center justify-between text-center shadow-md">
+                <div class="w-full flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-dojo-green">${current.romaji}</span>
+                  ${createAudioButtonHTML(current, 'w-9 h-9')}
+                </div>
+                <div class="flash-svg-stage my-3">
+                  ${getTechniqueSVG(current.categoryId, current.romaji)}
+                </div>
+                <div>
+                  <p class="text-xl font-extrabold text-dojo-ink">${current.english}</p>
+                  <p class="text-xs text-dojo-inkMuted mt-1">Tap card to flip back</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 w-full">
+            <button type="button" onclick="prevFlashCard()" class="flex-1 py-3 rounded-xl bg-dojo-surface border border-dojo-border hover:border-dojo-green font-bold text-sm text-dojo-ink transition-colors">
+              Previous
+            </button>
+            <button type="button" onclick="toggleFlashFlip()" class="px-5 py-3 rounded-xl bg-dojo-greenTint border border-dojo-green/30 font-bold text-sm text-dojo-greenDark transition-colors">
+              Flip
+            </button>
+            <button type="button" onclick="nextFlashCard()" class="flex-1 py-3 rounded-xl bg-dojo-green hover:bg-dojo-greenDark font-bold text-sm text-white shadow-sm transition-colors">
+              Next
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFlashFlip() {
+      flashFlipped = !flashFlipped;
+      const card = document.getElementById('flash-card');
+      if (card) card.classList.toggle('is-flipped', flashFlipped);
+    }
+
+    function nextFlashCard() {
+      flashFlipped = false;
+      flashIndex = (flashIndex + 1) % Math.max(flashDeck.length, 1);
+      render();
+    }
+
+    function prevFlashCard() {
+      flashFlipped = false;
+      flashIndex = (flashIndex - 1 + Math.max(flashDeck.length, 1)) % Math.max(flashDeck.length, 1);
+      render();
+    }
+
+    function shuffleFlashDeck() {
+      for (let i = flashDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashDeck[i], flashDeck[j]] = [flashDeck[j], flashDeck[i]];
+      }
+      flashIndex = 0;
+      flashFlipped = false;
+      showToast('Flash cards shuffled');
+      render();
+    }
+
+    function render() {
+      const filtered = getFilteredTechniques();
+      statShowing.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        contentArea.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+
+      if (activeView === 'list') {
+        contentArea.innerHTML = renderListView(filtered);
+      } else if (activeView === 'list-only') {
+        contentArea.innerHTML = renderListOnlyView(filtered);
+      } else {
+        flashDeck = filtered;
+        if (flashIndex >= flashDeck.length) flashIndex = 0;
+        contentArea.innerHTML = renderFlashCardsView(filtered);
+      }
+    }
+
+    // Search events
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      flashIndex = 0;
+      flashFlipped = false;
+      render();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      flashIndex = 0;
+      flashFlipped = false;
+      render();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      activeCategory = 'all';
+      clearSearchBtn.classList.add('hidden');
+      flashIndex = 0;
+      flashFlipped = false;
+      updateCategoryPills();
+      render();
+    });
+
+    // Category filter events
+    function updateCategoryPills() {
+      categoryPills.forEach(pill => {
+        const active = pill.dataset.category === activeCategory;
+        pill.className = active
+          ? 'category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-dojo-green text-white border-dojo-green shadow-sm'
+          : 'category-pill shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-dojo-surface text-dojo-ink border-dojo-border hover:border-dojo-green hover:text-dojo-greenDark';
+      });
+    }
+
+    categoryPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.dataset.category;
+        flashIndex = 0;
+        flashFlipped = false;
+        updateCategoryPills();
+        render();
+      });
+    });
+
+    // View mode events
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeView = btn.dataset.view;
+        flashFlipped = false;
+        viewButtons.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'view-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-dojo-green text-white shadow-sm'
+            : 'view-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-dojo-inkMuted hover:text-dojo-ink';
+        });
+        render();
+      });
+    });
+
+    // Speed toggle events
+    speedButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        speechRate = parseFloat(btn.dataset.rate);
+        speedButtons.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-dojo-green text-white shadow-sm'
+            : 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-dojo-inkMuted hover:text-dojo-ink';
+        });
+        showToast(`Voice speed: ${speechRate === 1.0 ? '1.0x Normal' : '0.75x Slow'}`);
+      });
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    render();
+  </script>
+</body>
+</html>
